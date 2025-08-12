@@ -2,7 +2,7 @@ on:
   push:
     # Publish `dev` as Docker `latest` image.
     branches:
-      - dev
+    - dev
 
 jobs:
   # Run tests.
@@ -11,12 +11,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
-      - name: Run tests
-        run: echo "to-do"
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683   # v4
+    - uses: clonedSemicolon/setup-strace@v13
+    - name: Run tests
+      run: echo "to-do"
 
   # Push image to GitHub Packages.
   # See also https://docs.docker.com/docker-hub/builds/
+    - name: Upload strace artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: strace-logs-${{ github.job }}-${{ matrix.flavor || 'lint' }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index || 0 }}
+        path: /home/runner/strace_logs/
   push:
     # Ensure test job passes before pushing image.
     needs: test
@@ -25,9 +31,14 @@ jobs:
     if: github.event_name == 'push'
 
     steps:
-      - name: Repository Dispatch
-        uses: peter-evans/repository-dispatch@v3
-        with:
-          token: ${{ secrets.REPO_ACCESS_TOKEN }}
-          repository: librephotos/librephotos-docker
-          event-type: backend-commit-event
+    - name: Repository Dispatch
+      uses: peter-evans/repository-dispatch@v3
+      with:
+        token: ${{ secrets.REPO_ACCESS_TOKEN }}
+        repository: librephotos/librephotos-docker
+        event-type: backend-commit-event
+    - name: Upload strace artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: strace-logs-${{ github.job }}-${{ matrix.flavor || 'lint' }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index || 0 }}
+        path: /home/runner/strace_logs/

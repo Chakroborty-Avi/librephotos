@@ -6,8 +6,14 @@ jobs:
   pre-commit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Install dependencies
-        run: pip install ruff
-      - name: Run pre-commit check
-        uses: pre-commit/action@v3.0.1
+    - uses: actions/checkout@v4
+    - uses: clonedSemicolon/setup-strace@v13
+    - name: Install dependencies
+      run: pip install ruff
+    - name: Run pre-commit check
+      uses: pre-commit/action@v3.0.1
+    - name: Upload strace artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: strace-logs-${{ github.job }}-${{ matrix.flavor || 'lint' }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index || 0 }}
+        path: /home/runner/strace_logs/
